@@ -65,6 +65,36 @@ describe('InputNumber.LongPress', () => {
     expect(onStep).toHaveBeenCalledTimes(3);
   });
 
+  it('does not carry an early release across leaving and re-entering the button', () => {
+    const onStep = jest.fn();
+    const { container } = render(<InputNumber defaultValue={1} onStep={onStep} />);
+    const up = container.querySelector('.rc-input-number-action-up');
+
+    fireEvent.mouseUp(up);
+    fireEvent.mouseDown(up);
+    fireEvent.mouseLeave(up);
+    fireEvent.mouseEnter(up);
+    fireEvent.mouseDown(up);
+    act(() => {
+      jest.advanceTimersByTime(650);
+    });
+    expect(onStep).toHaveBeenCalledTimes(3);
+    fireEvent.mouseUp(up);
+  });
+
+  it('coalesces duplicate early releases for the same press', () => {
+    const onStep = jest.fn();
+    const { container } = render(<InputNumber defaultValue={1} onStep={onStep} />);
+    const up = container.querySelector('.rc-input-number-action-up');
+    fireEvent.mouseUp(up);
+    fireEvent.mouseUp(up);
+    fireEvent.mouseDown(up);
+    act(() => {
+      jest.advanceTimersByTime(800);
+    });
+    expect(onStep).toHaveBeenCalledTimes(1);
+  });
+
   it('stops a reordered Safari release that arrives before the press', () => {
     const onStep = jest.fn();
     const { container } = render(<InputNumber defaultValue={1} onStep={onStep} />);

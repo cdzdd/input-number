@@ -40,14 +40,11 @@ export default function StepHandler({
   const steppingRef = React.useRef(false);
   const stopFrameRef = React.useRef<number | null>(null);
 
-  const cancelPendingStop = () => {
+  const onStopStep = () => {
     if (stopFrameRef.current !== null) {
       raf.cancel(stopFrameRef.current);
       stopFrameRef.current = null;
     }
-  };
-
-  const onStopStep = () => {
     steppingRef.current = false;
     clearTimeout(stepTimeoutRef.current);
   };
@@ -60,9 +57,8 @@ export default function StepHandler({
     e.preventDefault();
     // Keep an early release queued for this press, but not for a later one.
     if (steppingRef.current) {
-      cancelPendingStop();
+      onStopStep();
     }
-    onStopStep();
 
     steppingRef.current = true;
     function loopStep(delay = STEP_INTERVAL) {
@@ -77,13 +73,7 @@ export default function StepHandler({
     loopStep(STEP_DELAY);
   };
 
-  React.useEffect(
-    () => () => {
-      onStopStep();
-      cancelPendingStop();
-    },
-    [],
-  );
+  React.useEffect(() => onStopStep, []);
 
   // ======================= Render =======================
   const actionClassName = `${prefixCls}-action`;
@@ -105,7 +95,6 @@ export default function StepHandler({
       return;
     }
     if (steppingRef.current) {
-      cancelPendingStop();
       onStopStep();
     } else if (stopFrameRef.current === null) {
       stopFrameRef.current = raf(() => {
